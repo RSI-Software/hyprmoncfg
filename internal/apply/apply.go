@@ -229,6 +229,9 @@ func SnapshotCommands(monitors []hypr.Monitor) []string {
 }
 
 func (e Engine) Apply(ctx context.Context, p profile.Profile, monitors []hypr.Monitor, modearg ...applyMode) (RevertState, error) {
+	// Extending onto a headless output would hand it workspaces from the
+	// profile's plan, whichever caller supplied the monitors.
+	monitors = hypr.DropHeadless(monitors)
 	p = profile.ExtendConnected(p, monitors)
 	mode := ApplyModeNonInteractive
 	if len(modearg) > 0 {
@@ -537,6 +540,7 @@ func (e Engine) waitForAppliedProfile(ctx context.Context, p profile.Profile, be
 		readCtx, cancelRead := context.WithDeadline(ctx, window)
 		applied, err := query(readCtx, e, "monitors", e.Client.Monitors)
 		cancelRead()
+		applied = hypr.DropHeadless(applied)
 		if errors.Is(err, context.Canceled) {
 			return nil, err
 		}

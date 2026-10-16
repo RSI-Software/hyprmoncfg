@@ -27,6 +27,7 @@ func (s *Service) queryMonitors(ctx context.Context) ([]hypr.Monitor, error) {
 		err = fmt.Errorf("%w (monitors)", ipc.ErrCompositorBusy)
 	}
 	s.logQuery("monitors", started, err)
+	monitors = hypr.DropHeadless(monitors)
 	if err == nil {
 		s.workspaces.observe(monitors)
 	}
